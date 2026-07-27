@@ -1,45 +1,17 @@
+import objparser as objp
 import pygame as pg
-import random
 import math
 sin = math.sin
 cos = math.cos
 
-pg.display.set_caption("Wavi")
+objp.feed("./resources/lowpolycar.obj")
+verts, faces = objp.contents()
+
 
 WIDTH , HEIGHT = 700,700
-RECT_SIZE = 15
-CAM = 0.75
+CAM = 2.5
 screen = pg.display.set_mode((WIDTH, HEIGHT))
 clock = pg.time.Clock()
-
-points = [
-    ( 0.25  ,  0.25 ,  -0.25), # top right    0         
-    ( -0.25 ,  0.25 ,  -0.25), # top left     1
-    ( 0.25  , -0.25 ,  -0.25), # bottom right 2
-    ( -0.25 , -0.25 ,  -0.25), # bottom left  3
-
-    ( 0.25  ,  0.25 ,  0.25), # top right    4
-    ( -0.25 ,  0.25 ,  0.25), # top left      5
-    ( 0.25  , -0.25 ,  0.25), # bottom right 6
-    ( -0.25 , -0.25 ,  0.25), # bottom left  7
-]
-
-edges = [
-    (0,1),
-    (1,3),
-    (3,2),
-    (2,0),
-
-    (4,5),
-    (5,7),
-    (7,6),
-    (6,4),
-
-    (0,4),
-    (1,5),
-    (2, 6),
-    (3, 7),
-]
 
 # takes screen coords and converts to  pygame coords (x , y , z)
 def world(world_point):
@@ -48,45 +20,51 @@ def world(world_point):
     y = (1 - (y + 1) / 2) * HEIGHT
     return (x, y, z)
 
+def project(wpoint):
+    x , y, z = wpoint
+    if z == 0:
+        z = 0.00001
+    z += CAM
+    X = x / z
+    Y = y / z
+    return (X, Y, z)
+
 def rotate_z(point, theta):
     x, y, z = point
-    
+
     X = x * cos(theta) - z * sin(theta)
     Z = x * sin(theta) + z * cos(theta)
 
     return (X, y, Z)
 
-def project(wpoint):
-    x , y, z = wpoint
-    X = x / z
-    Y = y / z
-    return (X, Y, z)
-
-def move(dz):
-    for i in range(0, len(points)):
-        x ,y ,z = points[i]
-        points[i] = (x, y, z+dz)
-
-def display_face(theta):
+def batch_display(edges, angle):
     for edge in edges:
-        p1, p2 = points[edge[0]], points[edge[1]]
+        x1, y1, z1 = verts[edge[0]]
+        x2, y2, z2 = verts[edge[1]]
 
-        p1 = rotate_z(p1, theta)
-        p2 = rotate_z(p2, theta)
-
-        p1 = (p1[0], p1[1], p1[2] + CAM)
-        p2 = (p2[0], p2[1], p2[2] + CAM)
+        x1, y1, z1 = rotate_z((x1, y1, z1), angle)
+        x2, y2, z2 = rotate_z((x2, y2, z2), angle)
         
-        p1 = project(p1)
-        p2 = project(p2)
+        x1, y1, z1 = project((x1, y1, z1 + CAM))
+        x2, y2, z2 = project((x2, y2, z2 + CAM))
 
-        x1, y1, z1 = world(p1)
-        x2, y2, z2 = world(p2)
-        pg.draw.line(screen, "WHITE", (x1, y1), (x2, y2), 2)
+        x1, y1, z1 = world((x1, y1, z1))
+        x2, y2, z2 = world((x2, y2, z2))
+
+        pg.draw.line(screen, "GREEN",(x1, y1), (x2, y2) ,2)
+    
+    
+def display_wire_frame(angle):
+    for face in faces:
+        size = len(face)
+        edges = []
+        for i in range(size):
+            edges.append((face[ i ], face[ (i+1) % size]))
+        batch_display(edges, angle)
+    return
 
 loop = True
-theta = 0
-
+angle = 0
 while loop:
     for event in pg.event.get():
         if event.type == pg.QUIT:
@@ -94,8 +72,9 @@ while loop:
 
     dt = clock.tick(30) / 1000
 
+    angle += 2 * math.pi * dt * 0.08
+
     screen.fill("BLACK")  
-    theta += dt
-    display_face(theta)
+    display_wire_frame(angle)
     pg.display.flip()
 pg.quit()
