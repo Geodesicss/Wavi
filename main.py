@@ -9,7 +9,8 @@ verts, faces = objp.contents()
 
 
 WIDTH , HEIGHT = 700,700
-CAM = 2.5
+CAM = 1.5
+CAM_Y = 1
 screen = pg.display.set_mode((WIDTH, HEIGHT))
 pg.display.set_caption("Wavi")
 clock = pg.time.Clock()
@@ -26,6 +27,7 @@ def project(wpoint):
     if z == 0:
         z = 0.00001
     z += CAM
+    y -= CAM_Y
     X = x / z
     Y = y / z
     return (X, Y, z)
