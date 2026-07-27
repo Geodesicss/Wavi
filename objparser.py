@@ -1,29 +1,38 @@
 # globals
 f = ""
-verts = [] #[()]
-faces = []  #[,0,1,2]
-
-def ReadLine():
-    line = f.readline()
-    line = line.split(" ")
-    return line
+verts = [] 
+faces = []  
 
 def contents():
     global verts
     global faces
 
-    while True:
-        line = ReadLine() # ["", "", ...]
-        if line[0] == '':
+    for line in f:
+        line = line.strip()
+        line = line.split()
+        if line is None: 
             break
-        
+        if len(line) == 0:
+            continue
+
         firstChar = line[0]
         vertex = []
+        face = []
         for i in range(1, len(line)):
             if firstChar == "v":
                 vertex.append(float(line[i]))
             if firstChar == "f":
-                faces.append(int(line[i])-1)
+                if "//" in line[i]:
+                    split_string = line[i].split("//")
+                elif "/" in line[i]:
+                    split_string = line[i].split("/")
+                else:
+                    split_string = [line[i]]
+
+                face.append(int(split_string[0]) - 1)
+
+        if firstChar == "f":
+            faces.append(face)
         if firstChar == "v":
             verts.append(tuple(vertex))
 

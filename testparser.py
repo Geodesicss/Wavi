@@ -23,9 +23,6 @@ def project(wpoint):
     x , y, z = wpoint
     if z == 0:
         z = 0.00001
-
-    x -= 0.5
-    y -= 0.5
     z += CAM
     X = x / z
     Y = y / z
@@ -44,8 +41,8 @@ def batch_display(set_of_edges, dt):
         x1, y1, z1 = rotate_z(edge[0], dt)
         x2, y2, z2 = rotate_z(edge[1], dt)
 
-        x1, y1, z1 = project((x1, y1, z1))
-        x2, y2, z2 = project((x2, y2, z2))
+        x1, y1, z1 = project((x1, y1, z1 + CAM))
+        x2, y2, z2 = project((x2, y2, z2 + CAM))
 
         x1, y1, z1 = world((x1, y1, z1))
         x2, y2, z2 = world((x2, y2, z2))
