@@ -11,6 +11,7 @@ verts, faces = objp.contents()
 WIDTH , HEIGHT = 700,700
 CAM = 2.5
 screen = pg.display.set_mode((WIDTH, HEIGHT))
+pg.display.set_caption("Wavi")
 clock = pg.time.Clock()
 
 # takes screen coords and converts to  pygame coords (x , y , z)
