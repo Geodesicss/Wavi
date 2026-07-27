@@ -2,7 +2,7 @@
 
 Simple 3d obj file parser and viewer. CPU based wireframe render, that parses 3d obj file and displays to screen
 
-![](./resources/wavidemo.mp4)
+![](./resources/gif.gif)
 
 ### Dependencies
 
