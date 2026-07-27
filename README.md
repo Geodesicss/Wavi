@@ -1,6 +1,6 @@
 # Wavi
 
-Simple 3d obj file parser and viewer
+Simple 3d obj file parser and viewer. 
 
 ### Dependencies
 
